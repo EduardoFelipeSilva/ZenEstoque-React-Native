@@ -1,93 +1,82 @@
-import React, { useState, useEffect } from 'react';
+import React from 'react';
 import { View, ActivityIndicator } from 'react-native';
 import { NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
-import AsyncStorage from '@react-native-async-storage/async-storage';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
 
-import { SessionManager } from './src/services/session';
-import { USERS_KEY } from './src/storage/storageKeys';
+import { ThemeProvider } from './src/theme/ThemeContext';
+import { AuthProvider, useAuth } from './src/context/AuthContext';
 
-import WelcomeScreen from './src/screens/WelcomeScreen';
 import LoginScreen from './src/screens/LoginScreen';
-import RegisterScreen from './src/screens/RegisterScreen';
 import HomeScreen from './src/screens/HomeScreen';
-import ProfileScreen from './src/screens/ProfileScreen';
-import SuccessScreen from './src/screens/SuccessScreen';
-import HelpScreen from './src/screens/HelpScreen';
-import EditProductScreen from './src/screens/EditProductScreen';
-import ProductsScreen from './src/screens/ProductsScreen';
-import SalesScreen from './src/screens/SalesScreen';
-import ProfileModalScreen from './src/screens/ProfileModalScreen';
-import DashboardScreen from './src/screens/DashboardScreen';
-import ProblemScreen from './src/screens/ProblemScreen';
+import EstoqueScreen from './src/screens/EstoqueScreen';
+import ProdutosScreen from './src/screens/ProdutosScreen';
+import ProdutoFormScreen from './src/screens/ProdutoFormScreen';
+import CadastroEstoqueScreen from './src/screens/CadastroEstoqueScreen';
+import VendasScreen from './src/screens/VendasScreen';
+import GerenciarScreen from './src/screens/GerenciarScreen';
+import CadastrosScreen from './src/screens/CadastrosScreen';
+import CadastroFormScreen from './src/screens/CadastroFormScreen';
+import AjudaScreen from './src/screens/AjudaScreen';
+import PerfilScreen from './src/screens/PerfilScreen';
+import MovimentacoesScreen from './src/screens/MovimentacoesScreen';
+import VenderScreen from './src/screens/VenderScreen';
+import RelatoriosScreen from './src/screens/RelatoriosScreen';
+import ReposicaoScreen from './src/screens/ReposicaoScreen';
+import UsuariosScreen from './src/screens/UsuariosScreen';
+import ValidadesScreen from './src/screens/ValidadesScreen';
 
 const Stack = createNativeStackNavigator();
 
-export default function App() {
-  const [isReady, setIsReady] = useState(false);
-  const [initialRoute, setInitialRoute] = useState('Welcome');
-  const [initialUserName, setInitialUserName] = useState('usuário');
+function Rotas() {
+  const { usuario, carregando } = useAuth();
 
-  useEffect(() => {
-    const checkSession = async () => {
-      try {
-        const loggedEmail = await SessionManager.getLoggedUser();
-        if (loggedEmail) {
-          const usersJson = await AsyncStorage.getItem(USERS_KEY);
-          const users = usersJson ? JSON.parse(usersJson) : [];
-          const foundUser = users.find(
-            (u) => u.email && u.email.toLowerCase() === loggedEmail.toLowerCase()
-          );
-
-          setInitialUserName((foundUser && foundUser.nome) || 'Administrador');
-          setInitialRoute('Home');
-        }
-      } catch (error) {
-        console.log('Erro ao restaurar sessão:', error);
-      } finally {
-        setIsReady(true);
-      }
-    };
-
-    checkSession();
-  }, []);
-
-  if (!isReady) {
+  if (carregando) {
     return (
-      <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: '#FFFFFF' }}>
-        <ActivityIndicator size="large" color="#A855F7" />
+      <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: '#f8f9fa' }}>
+        <ActivityIndicator size="large" color="#6f42c1" />
       </View>
     );
   }
 
+  // sessao.php: sem usuário logado, vai para o login
   return (
     <NavigationContainer>
       <Stack.Navigator
-        initialRouteName={initialRoute}
-        screenOptions={{ headerShown: false }}
+        initialRouteName={usuario ? 'Home' : 'Login'}
+        screenOptions={{ headerShown: false, animation: 'fade' }}
       >
-        <Stack.Screen name="Welcome" component={WelcomeScreen} />
         <Stack.Screen name="Login" component={LoginScreen} />
-        <Stack.Screen name="Register" component={RegisterScreen} />
-        <Stack.Screen
-          name="Home"
-          component={HomeScreen}
-          initialParams={{ userName: initialUserName }}
-        />
-        <Stack.Screen name="Profile" component={ProfileScreen} />
-        <Stack.Screen name="Success" component={SuccessScreen} />
-        <Stack.Screen name="Help" component={HelpScreen} />
-        <Stack.Screen name="EditProduct" component={EditProductScreen} />
-        <Stack.Screen name="Products" component={ProductsScreen} />
-        <Stack.Screen name="Sales" component={SalesScreen} />
-        <Stack.Screen
-          name="ProfileModal"
-          component={ProfileModalScreen}
-          options={{ presentation: 'transparentModal', animation: 'fade' }}
-        />
-        <Stack.Screen name="Dashboard" component={DashboardScreen} options={{ headerShown: false }} />
-        <Stack.Screen name="Problem" component={ProblemScreen} options={{ headerShown: false }} />
+        <Stack.Screen name="Home" component={HomeScreen} />
+        <Stack.Screen name="Estoque" component={EstoqueScreen} />
+        <Stack.Screen name="Produtos" component={ProdutosScreen} />
+        <Stack.Screen name="ProdutoForm" component={ProdutoFormScreen} />
+        <Stack.Screen name="CadastroEstoque" component={CadastroEstoqueScreen} />
+        <Stack.Screen name="Vendas" component={VendasScreen} />
+        <Stack.Screen name="Gerenciar" component={GerenciarScreen} />
+        <Stack.Screen name="Cadastros" component={CadastrosScreen} />
+        <Stack.Screen name="CadastroForm" component={CadastroFormScreen} />
+        <Stack.Screen name="Ajuda" component={AjudaScreen} />
+        <Stack.Screen name="Perfil" component={PerfilScreen} />
+        <Stack.Screen name="Movimentacoes" component={MovimentacoesScreen} />
+        <Stack.Screen name="Vender" component={VenderScreen} />
+        <Stack.Screen name="Relatorios" component={RelatoriosScreen} />
+        <Stack.Screen name="Reposicao" component={ReposicaoScreen} />
+        <Stack.Screen name="Usuarios" component={UsuariosScreen} />
+        <Stack.Screen name="Validades" component={ValidadesScreen} />
       </Stack.Navigator>
     </NavigationContainer>
+  );
+}
+
+export default function App() {
+  return (
+    <SafeAreaProvider>
+      <ThemeProvider>
+        <AuthProvider>
+          <Rotas />
+        </AuthProvider>
+      </ThemeProvider>
+    </SafeAreaProvider>
   );
 }

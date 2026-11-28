@@ -1,31 +1,21 @@
+// Equivalente ao $_SESSION do PHP (sessao.php / logout.php)
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { LOGGED_USER_KEY } from '../storage/storageKeys';
+import { SESSION_KEY } from '../storage/storageKeys';
+import UsuarioDao from '../dao/UsuarioDao';
 
 export const SessionManager = {
-  // Salvar o usuário conectado
-  setLoggedUser: async (email) => {
-    if (!email) return;
-    const normalizedEmail = email.trim().toLowerCase();
+  iniciar: (idUsuario) => AsyncStorage.setItem(SESSION_KEY, String(idUsuario)),
 
-    await AsyncStorage.setItem(
-      LOGGED_USER_KEY,
-      normalizedEmail
-    );
+  getUsuarioId: async () => {
+    const id = await AsyncStorage.getItem(SESSION_KEY);
+    return id ? Number(id) : null;
   },
 
-  // Consultar o usuário conectado
-  getLoggedUser: async () => {
-    return await AsyncStorage.getItem(LOGGED_USER_KEY);
+  getUsuario: async () => {
+    const id = await SessionManager.getUsuarioId();
+    return id ? UsuarioDao.selectById(id) : null;
   },
 
-  // Verificar se existe sessão ativa
-  isAuthenticated: async () => {
-    const user = await AsyncStorage.getItem(LOGGED_USER_KEY);
-    return Boolean(user);
-  },
-
-  // Encerrar a sessão
-  clearSession: async () => {
-    await AsyncStorage.removeItem(LOGGED_USER_KEY);
-  },
+  // logout.php: session_unset(); session_destroy();
+  encerrar: () => AsyncStorage.removeItem(SESSION_KEY),
 };
